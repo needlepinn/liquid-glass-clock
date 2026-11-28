@@ -65,11 +65,9 @@ export const CaptureEffect = GObject.registerClass({
         this._valid = false;
     }
 
-    vfunc_set_actor(actor) {
-        this.target = null;
-        this._valid = false;
-        super.vfunc_set_actor(actor);
-    }
+    // No vfunc_set_actor override: Clutter calls it while tearing down the
+    // stage at shell exit, after GJS is gone, which crashes gnome-shell. Each
+    // effect stays on one actor, and paint recreates the target when needed.
 });
 
 const DECLARATIONS = `
