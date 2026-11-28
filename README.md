@@ -1,0 +1,46 @@
+# Liquid Glass Clock
+
+A GNOME Shell extension (GNOME 51) that puts a large iOS lock-screen-style
+digital clock on the desktop, drawn in frosted "liquid glass": the wallpaper
+behind the digits is blurred, tinted and bent by a rounded, light-catching edge.
+
+## Install
+
+```sh
+./install.sh                # links this folder into ~/.local/share/gnome-shell/extensions
+# log out and back in (Wayland can't reload the shell), then:
+gnome-extensions enable liquid-glass-clock@ediruhiat
+```
+
+Settings live in the Extensions app (or `gnome-extensions prefs liquid-glass-clock@ediruhiat`):
+time format, seconds, fonts, size and stretch, date format, blur, tint, edge
+roundness, refraction, color fringing, highlight, shadow, monitor and position.
+
+`./install.sh pack` builds a zip for extensions.gnome.org.
+
+## How it works
+
+| File | Role |
+| --- | --- |
+| `extension.js` | Enables the clock, rebuilds it when monitors change. |
+| `clock.js` | The clock actor, placed in `Main.layoutManager._backgroundGroup` (above the wallpaper, below windows). Lays out the text with Pango and draws it with Cairo. |
+| `glass.js` | `CaptureEffect` draws an actor into an offscreen texture only when it changed; `GlassActor` combines the captures with a GLSL shader. |
+| `prefs.js` | Adwaita preferences window. |
+
+The clock stacks five layers: a blurred shadow; a copy of the wallpaper blurred
+with `Shell.BlurEffect` (captured, not shown); the digit shapes (captured); the
+same shapes blurred by the edge width, used as a height map (captured); and the
+glass actor, whose shader takes the edge normal from the height map's slope to
+refract the blurred wallpaper, split colors at the rim and add highlights.
+The capture technique follows the static blur of
+[Blur my Shell](https://github.com/aunetx/blur-my-shell).
+
+## Development
+
+Watch the logs with `journalctl -f -o cat /usr/bin/gnome-shell`. To test without
+logging out, run a nested shell: `dbus-run-session gnome-shell --devkit`
+(needs the `mutter-devkit` package).
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).

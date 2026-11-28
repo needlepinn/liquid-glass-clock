@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.liquid-glass-clock"
+          path="/org/gnome/shell/extensions/liquid-glass-clock/">
+
+    <!-- Time -->
+    <key name="time-format" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="12h"/>
+        <choice value="24h"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Time format: follow the system, 12-hour or 24-hour</summary>
+    </key>
+    <key name="show-seconds" type="b">
+      <default>false</default>
+      <summary>Show seconds</summary>
+    </key>
+    <key name="font" type="s">
+      <default>'Adwaita Sans Regular'</default>
+      <summary>Font of the digits (family and style, without size)</summary>
+    </key>
+    <key name="size" type="d">
+      <range min="40" max="1200"/>
+      <default>300</default>
+      <summary>Height of the digits in pixels</summary>
+    </key>
+    <key name="stretch" type="d">
+      <range min="0.6" max="3.0"/>
+      <default>1.9</default>
+      <summary>Vertical stretch of the digits (1 keeps the font proportions)</summary>
+    </key>
+    <key name="letter-spacing" type="d">
+      <range min="-100" max="200"/>
+      <default>0</default>
+      <summary>Extra space between the digits in pixels</summary>
+    </key>
+
+    <!-- Date -->
+    <key name="show-date" type="b">
+      <default>true</default>
+      <summary>Show the date above the time</summary>
+    </key>
+    <key name="date-format" type="s">
+      <default>'%a %b %-d'</default>
+      <summary>Date format (GLib.DateTime.format syntax)</summary>
+    </key>
+    <key name="date-font" type="s">
+      <default>'Adwaita Sans Semi-Bold'</default>
+      <summary>Font of the date (family and style, without size)</summary>
+    </key>
+    <key name="date-size" type="d">
+      <range min="8" max="200"/>
+      <default>26</default>
+      <summary>Font size of the date in pixels</summary>
+    </key>
+    <key name="date-color" type="s">
+      <default>'rgba(255,255,255,0.92)'</default>
+      <summary>Color of the date</summary>
+    </key>
+
+    <!-- Glass -->
+    <key name="blur-radius" type="d">
+      <range min="0" max="200"/>
+      <default>36</default>
+      <summary>Blur radius of the wallpaper seen through the glass</summary>
+    </key>
+    <key name="blur-brightness" type="d">
+      <range min="0" max="1"/>
+      <default>1</default>
+      <summary>Brightness of the blurred wallpaper</summary>
+    </key>
+    <key name="saturation" type="d">
+      <range min="0" max="3"/>
+      <default>1.3</default>
+      <summary>Color saturation of the wallpaper seen through the glass</summary>
+    </key>
+    <key name="tint-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Tint color of the glass</summary>
+    </key>
+    <key name="tint-strength" type="d">
+      <range min="0" max="1"/>
+      <default>0.38</default>
+      <summary>How strongly the glass is tinted</summary>
+    </key>
+    <key name="bevel" type="d">
+      <range min="0.005" max="0.25"/>
+      <default>0.055</default>
+      <summary>Width of the rounded glass edge, as a fraction of the digit height</summary>
+    </key>
+    <key name="refraction" type="d">
+      <range min="-0.25" max="0.25"/>
+      <default>0.07</default>
+      <summary>How far the glass edge bends the wallpaper, as a fraction of the digit height</summary>
+    </key>
+    <key name="dispersion" type="d">
+      <range min="0" max="1"/>
+      <default>0.35</default>
+      <summary>Color fringing at the glass edge</summary>
+    </key>
+    <key name="highlight" type="d">
+      <range min="0" max="2"/>
+      <default>0.85</default>
+      <summary>Strength of the light reflected by the glass edge</summary>
+    </key>
+    <key name="shadow-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.22</default>
+      <summary>Opacity of the soft shadow below the clock</summary>
+    </key>
+    <key name="opacity" type="d">
+      <range min="0" max="1"/>
+      <default>1</default>
+      <summary>Overall opacity of the clock</summary>
+    </key>
+
+    <!-- Position -->
+    <key name="monitor" type="i">
+      <default>-1</default>
+      <summary>Monitor index to show the clock on (-1 for the primary monitor)</summary>
+    </key>
+    <key name="position-x" type="d">
+      <range min="0" max="1"/>
+      <default>0.5</default>
+      <summary>Horizontal position (0 = left edge, 1 = right edge)</summary>
+    </key>
+    <key name="position-y" type="d">
+      <range min="0" max="1"/>
+      <default>0.12</default>
+      <summary>Vertical position (0 = top edge, 1 = bottom edge)</summary>
+    </key>
+  </schema>
+</schemalist>
