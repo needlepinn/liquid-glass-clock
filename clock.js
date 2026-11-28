@@ -307,7 +307,6 @@ export const GlassClock = GObject.registerClass({
             GLib.source_remove(this._secondsId);
         this._secondsId = 0;
         this._wallClock?.disconnect(this._wallClockId);
-        this._wallClock?.run_dispose();
         this._wallClock = null;
         this._bgManager?.destroy();
         this._bgManager = null;
