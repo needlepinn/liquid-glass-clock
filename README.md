@@ -4,6 +4,18 @@ A GNOME Shell extension (GNOME 51) that puts a large iOS lock-screen-style
 digital clock on the desktop, drawn in frosted "liquid glass": the wallpaper
 behind the digits is blurred, tinted and bent by a rounded, light-catching edge.
 
+![The clock on the desktop over a purple glass sculpture wallpaper](screenshots/desktop.png)
+
+The glass takes its color from whatever is behind it:
+
+| | |
+| --- | --- |
+| ![Clock over a pink and red gradient](screenshots/clock-amber.png) | ![Clock over golden gears](screenshots/clock-glasscurtains.png) |
+| ![Clock over an orange and yellow wallpaper](screenshots/clock-f45.png) | ![Clock over pale folded glass](screenshots/clock-fold.png) |
+
+Screenshots use the GNOME and Fedora default wallpapers and the extension's
+default settings.
+
 ## Install
 
 ```sh
@@ -16,6 +28,8 @@ Settings live in the Extensions app (or `gnome-extensions prefs liquid-glass-clo
 time format, seconds, fonts, size and stretch, date format, blur, tint, edge
 roundness, refraction, color fringing, highlight, shadow, monitor and position.
 
+<img src="screenshots/prefs.png" alt="The Clock page of the preferences window" width="420">
+
 `./install.sh pack` builds a zip for extensions.gnome.org.
 
 ## How it works
@@ -25,6 +39,7 @@ roundness, refraction, color fringing, highlight, shadow, monitor and position.
 | `extension.js` | Enables the clock, rebuilds it when monitors change. |
 | `clock.js` | The clock actor, placed in `Main.layoutManager._backgroundGroup` (above the wallpaper, below windows). Lays out the text with Pango and draws it with Cairo. |
 | `glass.js` | `CaptureEffect` draws an actor into an offscreen texture only when it changed; `GlassActor` combines the captures with a GLSL shader. |
+| `color.js` | Parses the CSS-style color strings stored in the settings. |
 | `prefs.js` | Adwaita preferences window. |
 
 The clock stacks five layers: a blurred shadow; a copy of the wallpaper blurred
