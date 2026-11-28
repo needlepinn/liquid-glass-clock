@@ -1,0 +1,3 @@
+# Built by glib-compile-schemas and ./install.sh pack
+schemas/gschemas.compiled
+*.shell-extension.zip
