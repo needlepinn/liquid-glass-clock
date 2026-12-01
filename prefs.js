@@ -106,6 +106,12 @@ function comboRow(settings, key, title, labels, toIndex, fromIndex, subtitle = n
     return row;
 }
 
+/// Makes `row` sensitive only while `isActive()` holds, re-checked on `keys`.
+function sensitiveWhen(row, settings, keys, isActive) {
+    for (const key of keys)
+        syncWithKey(row, settings, key, () => (row.sensitive = isActive()));
+}
+
 function group(title, rows, description = null) {
     const g = new Adw.PreferencesGroup({title, description});
     rows.forEach(row => g.add(row));
@@ -125,6 +131,7 @@ export default class LiquidGlassClockPreferences extends ExtensionPreferences {
         window.add(this._clockPage(settings));
         window.add(this._glassPage(settings));
         window.add(this._positionPage(settings));
+        window.add(this._behaviorPage(settings));
     }
 
     _clockPage(settings) {
@@ -140,6 +147,8 @@ export default class LiquidGlassClockPreferences extends ExtensionPreferences {
                 s => Math.max(formats.indexOf(s.get_string('time-format')), 0),
                 (s, i) => s.set_string('time-format', formats[i])),
             switchRow(settings, 'show-seconds', 'Show Seconds'),
+            switchRow(settings, 'tabular-digits', 'Equal Width Digits',
+                'Keeps the clock from shifting as the digits change'),
             fontRow(settings, 'font', 'Font'),
             spinRow(settings, 'size', 'Height', {
                 min: 40, max: 1200, step: 10,
@@ -211,6 +220,18 @@ export default class LiquidGlassClockPreferences extends ExtensionPreferences {
             }),
         ]));
 
+        const strength = scaleRow(settings, 'adaptive-strength', 'Strength', {
+            min: 0, max: 1, step: 0.01, format: percent,
+            subtitle: 'How dark the glass and date get over the brightest wallpapers',
+        });
+        sensitiveWhen(strength, settings, ['adaptive-colors'],
+            () => settings.get_boolean('adaptive-colors'));
+        page.add(group('Adaptive Colors', [
+            switchRow(settings, 'adaptive-colors', 'Adapt to Wallpaper',
+                'Darkens the tint and the date where the wallpaper behind the clock is bright'),
+            strength,
+        ]));
+
         page.add(group('Appearance', [
             scaleRow(settings, 'shadow-opacity', 'Shadow', {min: 0, max: 1, step: 0.01, format: percent}),
             scaleRow(settings, 'opacity', 'Opacity', {min: 0, max: 1, step: 0.01, format: percent}),
@@ -225,22 +246,40 @@ export default class LiquidGlassClockPreferences extends ExtensionPreferences {
             icon_name: 'video-display-symbolic',
         });
 
+        // Monitors are stored by connector: the shell numbers them differently
+        // than GTK does, and a connector stays the same when replugged.
         const monitors = Gdk.Display.get_default().get_monitors();
-        const labels = ['Primary Monitor'];
+        const labels = ['Primary Monitor', 'All Monitors'];
+        const connectors = [];
         for (let i = 0; i < monitors.get_n_items(); i++) {
             const monitor = monitors.get_item(i);
-            const name = [monitor.manufacturer, monitor.model].filter(Boolean).join(' ') ||
-                monitor.connector || '';
-            labels.push(`Monitor ${i + 1}${name ? ` (${name})` : ''}`);
+            if (!monitor.connector)
+                continue;
+            const name = [monitor.manufacturer, monitor.model].filter(Boolean).join(' ');
+            labels.push(name ? `${name} (${monitor.connector})` : monitor.connector);
+            connectors.push(monitor.connector);
         }
-        const monitorIndex = settings.get_int('monitor');
-        if (monitorIndex >= monitors.get_n_items())
-            labels.push(`Monitor ${monitorIndex + 1} (disconnected)`);
+        const saved = settings.get_string('monitor-connector');
+        if (saved && !connectors.includes(saved)) {
+            labels.push(`${saved} (disconnected)`);
+            connectors.push(saved);
+        }
 
         page.add(group('Placement', [
-            comboRow(settings, 'monitor', 'Monitor', labels,
-                s => Math.min(s.get_int('monitor') + 1, labels.length - 1),
-                (s, i) => s.set_int('monitor', i - 1)),
+            comboRow(settings, 'monitor-mode', 'Monitor', labels,
+                s => {
+                    const mode = s.get_string('monitor-mode');
+                    if (mode === 'all')
+                        return 1;
+                    const index = connectors.indexOf(s.get_string('monitor-connector'));
+                    return mode === 'specific' && index >= 0 ? index + 2 : 0;
+                },
+                (s, i) => {
+                    if (i >= 2)
+                        s.set_string('monitor-connector', connectors[i - 2]);
+                    s.set_string('monitor-mode', ['primary', 'all'][i] ?? 'specific');
+                },
+                'Not connected monitors fall back to the primary one'),
             scaleRow(settings, 'position-x', 'Horizontal Position', {
                 min: 0, max: 1, step: 0.005, format: percent,
                 subtitle: 'From the left edge to the right edge',
@@ -258,6 +297,41 @@ export default class LiquidGlassClockPreferences extends ExtensionPreferences {
                 settings.reset(key);
         });
         page.add(group('', [reset]));
+
+        return page;
+    }
+
+    _behaviorPage(settings) {
+        const page = new Adw.PreferencesPage({
+            title: 'Behavior',
+            icon_name: 'preferences-desktop-display-symbolic',
+        });
+
+        const behaviors = ['always', 'hide-covered', 'dim', 'desktop-only'];
+        const dim = scaleRow(settings, 'dim-opacity', 'Dimmed Opacity', {
+            min: 0, max: 1, step: 0.01, format: percent,
+            subtitle: 'Opacity of the clock while windows are open',
+        });
+        sensitiveWhen(dim, settings, ['window-behavior'],
+            () => settings.get_string('window-behavior') === 'dim');
+        page.add(group('Windows', [
+            comboRow(settings, 'window-behavior', 'When Windows Are Open',
+                ['Always Show', 'Hide When Covered', 'Dim', 'Show Only on Empty Desktop'],
+                s => Math.max(behaviors.indexOf(s.get_string('window-behavior')), 0),
+                (s, i) => s.set_string('window-behavior', behaviors[i])),
+            dim,
+        ], 'A hidden clock is not drawn at all, which saves power while ' +
+           'maximized, fullscreen or large windows cover it. ' +
+           'The overview always shows the clock.'));
+
+        const hideGnome = switchRow(settings, 'hide-lock-screen-clock', 'Hide GNOME Clock',
+            'Hides the time and date of the lock screen\'s own clock');
+        sensitiveWhen(hideGnome, settings, ['lock-screen'],
+            () => settings.get_boolean('lock-screen'));
+        page.add(group('Lock Screen', [
+            switchRow(settings, 'lock-screen', 'Show on Lock Screen'),
+            hideGnome,
+        ]));
 
         return page;
     }

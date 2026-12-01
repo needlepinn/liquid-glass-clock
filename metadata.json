@@ -2,7 +2,13 @@
   "uuid": "liquid-glass-clock@ediruhiat",
   "name": "Liquid Glass Clock",
   "description": "A large iOS-style digital clock on the desktop, drawn in frosted liquid glass that blurs and bends the wallpaper behind it.",
-  "shell-version": ["51"],
+  "shell-version": [
+    "51"
+  ],
   "settings-schema": "org.gnome.shell.extensions.liquid-glass-clock",
-  "url": "https://github.com/needlepinn/liquid-glass-clock"
+  "url": "https://github.com/needlepinn/liquid-glass-clock",
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ]
 }

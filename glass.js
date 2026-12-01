@@ -23,6 +23,15 @@ export const CaptureEffect = GObject.registerClass({
         super._init();
         this.target = null;
         this._valid = false;
+        /// Called during paint each time the actor is drawn again.
+        this.onCapture = null;
+    }
+
+    /// Draws the actor again on the next paint, even if it looks unchanged:
+    /// changes made while it was hidden do not mark it dirty.
+    invalidate() {
+        this._valid = false;
+        this.get_actor()?.queue_redraw();
     }
 
     vfunc_paint_node(node, paintContext, flags) {
@@ -49,6 +58,7 @@ export const CaptureEffect = GObject.registerClass({
         layer.add_child(new Clutter.ActorNode(actor, 255));
         node.add_child(layer);
         this._valid = true;
+        this.onCapture?.();
     }
 
     _createTarget(context, width, height) {

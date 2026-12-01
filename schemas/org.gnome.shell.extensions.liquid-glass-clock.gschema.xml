@@ -31,6 +31,10 @@
       <default>1.9</default>
       <summary>Vertical stretch of the digits (1 keeps the font proportions)</summary>
     </key>
+    <key name="tabular-digits" type="b">
+      <default>true</default>
+      <summary>Give every digit the same width, so the clock does not shift as the time changes</summary>
+    </key>
     <key name="letter-spacing" type="d">
       <range min="-100" max="200"/>
       <default>0</default>
@@ -105,6 +109,15 @@
       <default>0.85</default>
       <summary>Strength of the light reflected by the glass edge</summary>
     </key>
+    <key name="adaptive-colors" type="b">
+      <default>false</default>
+      <summary>Darken the glass tint and the date over bright wallpapers</summary>
+    </key>
+    <key name="adaptive-strength" type="d">
+      <range min="0" max="1"/>
+      <default>0.7</default>
+      <summary>How strongly adaptive colors darken the clock over bright wallpapers</summary>
+    </key>
     <key name="shadow-opacity" type="d">
       <range min="0" max="1"/>
       <default>0.22</default>
@@ -117,9 +130,18 @@
     </key>
 
     <!-- Position -->
-    <key name="monitor" type="i">
-      <default>-1</default>
-      <summary>Monitor index to show the clock on (-1 for the primary monitor)</summary>
+    <key name="monitor-mode" type="s">
+      <choices>
+        <choice value="primary"/>
+        <choice value="all"/>
+        <choice value="specific"/>
+      </choices>
+      <default>'primary'</default>
+      <summary>Show the clock on the primary monitor, on all monitors, or on the monitor named by monitor-connector</summary>
+    </key>
+    <key name="monitor-connector" type="s">
+      <default>''</default>
+      <summary>Connector of the monitor to show the clock on (e.g. DP-1), when monitor-mode is specific; falls back to the primary monitor when it is not connected</summary>
     </key>
     <key name="position-x" type="d">
       <range min="0" max="1"/>
@@ -130,6 +152,33 @@
       <range min="0" max="1"/>
       <default>0.12</default>
       <summary>Vertical position (0 = top edge, 1 = bottom edge)</summary>
+    </key>
+
+    <!-- Windows -->
+    <key name="window-behavior" type="s">
+      <choices>
+        <choice value="always"/>
+        <choice value="hide-covered"/>
+        <choice value="dim"/>
+        <choice value="desktop-only"/>
+      </choices>
+      <default>'hide-covered'</default>
+      <summary>What the clock does when windows are open: always show; hide (and stop drawing) when a window covers it; dim while windows are open on its monitor; or show only on an empty desktop</summary>
+    </key>
+    <key name="dim-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.35</default>
+      <summary>Opacity of the clock while dimmed by open windows</summary>
+    </key>
+
+    <!-- Lock screen -->
+    <key name="lock-screen" type="b">
+      <default>true</default>
+      <summary>Show the clock on the lock screen</summary>
+    </key>
+    <key name="hide-lock-screen-clock" type="b">
+      <default>true</default>
+      <summary>Hide the time and date of GNOME's own lock screen clock while the glass clock shows there</summary>
     </key>
   </schema>
 </schemalist>

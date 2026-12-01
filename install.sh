@@ -10,7 +10,7 @@ glib-compile-schemas schemas
 
 if [ "${1:-}" = "pack" ]; then
     gnome-extensions pack --force --extra-source=clock.js --extra-source=glass.js \
-        --extra-source=color.js --extra-source=LICENSE --schema="schemas/org.gnome.shell.extensions.liquid-glass-clock.gschema.xml" .
+        --extra-source=color.js --extra-source=overview.js --extra-source=visibility.js --extra-source=lockscreen.js --extra-source=LICENSE --schema="schemas/org.gnome.shell.extensions.liquid-glass-clock.gschema.xml" .
     echo "Built $UUID.shell-extension.zip"
     exit 0
 fi
