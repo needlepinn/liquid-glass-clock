@@ -25,8 +25,13 @@ gnome-extensions enable liquid-glass-clock@ediruhiat
 ```
 
 Settings live in the Extensions app (or `gnome-extensions prefs liquid-glass-clock@ediruhiat`):
-time format, seconds, fonts, size and stretch, date format, blur, tint, edge
-roundness, refraction, color fringing, highlight, shadow, monitor and position.
+time format, seconds, equal width digits, fonts, size and stretch, date format,
+blur, tint, colors that adapt to bright wallpapers, edge roundness, refraction,
+color fringing, highlight, shadow, monitor (primary, all, or a specific one) and
+position, what to do when windows are open (always show, hide when covered,
+dim, or show only on an empty desktop), and whether to show the clock on the
+lock screen in place of GNOME's own clock. The clock also shows on the
+workspaces of the overview.
 
 <img src="screenshots/prefs.png" alt="The Clock page of the preferences window" width="420">
 
@@ -36,9 +41,12 @@ roundness, refraction, color fringing, highlight, shadow, monitor and position.
 
 | File | Role |
 | --- | --- |
-| `extension.js` | Enables the clock, rebuilds it when monitors change. |
+| `extension.js` | Creates a clock per chosen monitor, rebuilds them when monitors or monitor settings change. |
 | `clock.js` | The clock actor, placed in `Main.layoutManager._backgroundGroup` (above the wallpaper, below windows). Lays out the text with Pango and draws it with Cairo. |
 | `glass.js` | `CaptureEffect` draws an actor into an offscreen texture only when it changed; `GlassActor` combines the captures with a GLSL shader. |
+| `overview.js` | Adds scaled clones of the clocks to the workspace backgrounds of the overview. |
+| `lockscreen.js` | Puts clocks into the unlock dialog, fading them out as the password prompt appears. |
+| `visibility.js` | Fades, hides or dims the desktop clocks depending on the windows in front of them. |
 | `color.js` | Parses the CSS-style color strings stored in the settings. |
 | `prefs.js` | Adwaita preferences window. |
 
